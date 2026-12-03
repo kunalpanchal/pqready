@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test';
 
 test('report viewer filters sample and safely renders a local report',async({page})=>{
-  await page.goto('/');
-  await expect(page.getByRole('heading',{name:/Cryptography will change/i})).toBeVisible();
+  await page.goto('/#viewer');
+  await expect(page.getByRole('heading',{name:'Report viewer'})).toBeVisible();
   await expect(page.getByText('3 matching indicators · page 1 of 1')).toBeVisible();
   await page.getByLabel('Search findings').fill('X25519');
   await expect(page.getByText('1 matching indicators · page 1 of 1')).toBeVisible();
@@ -44,3 +44,18 @@ test('keyboard navigation reaches skip link and form has an accessible name',asy
   await expect(page.locator('#main')).toBeVisible();
   await expect(page.getByLabel('Public hostname')).toBeVisible();
 });
+
+ test('workspace panels preserve report state and theme preference',async({page})=>{
+  await page.goto('/');
+  await expect(page.getByRole('heading',{name:'TLS inspector'})).toBeVisible();
+  await page.getByRole('link',{name:'Report viewer',exact:true}).click();
+  await page.getByLabel('Search findings').fill('X25519');
+  await page.getByRole('link',{name:'Algorithm registry',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Algorithm registry'})).toBeVisible();
+  await page.getByRole('link',{name:'Report viewer',exact:true}).click();
+  await expect(page.getByLabel('Search findings')).toHaveValue('X25519');
+  await page.getByRole('button',{name:'Switch to light mode'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+ });
