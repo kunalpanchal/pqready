@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 
 test('report viewer filters sample and safely renders a local report',async({page})=>{
   await page.goto('/');
-  await expect(page.getByRole('heading',{name:/Know your.*cryptography.})).toBeVisible();
+  await expect(page.getByRole('heading',{name:/Cryptography will change/i})).toBeVisible();
   await expect(page.getByText('3 matching indicators · page 1 of 1')).toBeVisible();
   await page.getByLabel('Search findings').fill('X25519');
   await expect(page.getByText('1 matching indicators · page 1 of 1')).toBeVisible();
@@ -25,7 +25,7 @@ test('public TLS checker requires permission and handles unsupported runtime',as
   await expect(page.getByRole('button',{name:'Check TLS →'})).toBeDisabled();
   await page.getByRole('checkbox',{name:'I have permission to probe this endpoint.'}).check();
   await page.getByRole('button',{name:'Check TLS →'}).click();
-  await expect(page.getByRole('alert')).toContainText('Public TLS unavailable.');
+  await expect(page.getByRole('alert').filter({hasText:'Public TLS unavailable.'})).toContainText('Public TLS unavailable.');
 });
 
 test('mobile viewport has no page overflow and docs are reachable',async({page})=>{
@@ -34,4 +34,13 @@ test('mobile viewport has no page overflow and docs are reachable',async({page})
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.getByRole('link',{name:'Docs',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Get started with pqready.'})).toBeVisible();
+});
+
+test('keyboard navigation reaches skip link and form has an accessible name',async({page})=>{
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link',{name:'Skip to content'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeVisible();
+  await expect(page.getByLabel('Public hostname')).toBeVisible();
 });

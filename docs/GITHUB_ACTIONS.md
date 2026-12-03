@@ -23,3 +23,5 @@ jobs:
 ```
 
 Use `--baseline previous.json` on `check` to gate added findings. Store baseline reports in a trusted location and never run a privileged workflow using untrusted pull request code. Review any artifact before sharing because reports contain paths and dependencies.
+
+The reusable action exposes `sarif` and `cbom` paths. A consumer with code-scanning access can upload the SARIF file with the official `github/codeql-action/upload-sarif` action pinned to a reviewed SHA. Keep forked PR workflows unprivileged. Set `threshold` to the maximum number of policy violations allowed (default zero).
