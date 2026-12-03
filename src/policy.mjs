@@ -1,0 +1,2 @@
+export function assess(report){return report.findings.map(f=>({...f,recommendation:f.status==='migration-candidate'?'Identify protocol consumers, supported PQC alternatives and interoperability requirements before migration.':f.status==='pqc-indicator'?'Verify actual implementation, parameters and protocol negotiation.':'Review key size, mode and threat model.'}));}
+export function check(report,policy={deny:['migration-candidate']}){return report.findings.filter(f=>policy.deny.includes(f.status));}
