@@ -1,0 +1,2 @@
+import {randomUUID} from 'node:crypto';
+export function cbom(report){const algorithms=[...new Set(report.findings.map(f=>f.algorithm))];return {bomFormat:'CycloneDX',specVersion:'1.6',serialNumber:'urn:uuid:'+randomUUID(),version:1,metadata:{timestamp:new Date().toISOString(),properties:[{name:'pqready:scope',value:'Literal indicators; not verified usage'}]},components:algorithms.map((name,i)=>({type:'cryptographic-asset','bom-ref':'algorithm-'+i,name,cryptoProperties:{assetType:'algorithm'},properties:[{name:'pqready:confidence',value:'literal-indicator'}]}))};}
