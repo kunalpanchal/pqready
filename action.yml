@@ -1,0 +1,18 @@
+name: pqready
+description: Identify cryptographic migration candidates
+inputs:
+  directory:
+    description: Directory to scan
+    default: '.'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - shell: bash
+      run: npm install --ignore-scripts --prefix "$GITHUB_ACTION_PATH"
+    - shell: bash
+      env:
+        SCAN_DIRECTORY: ${{ inputs.directory }}
+      run: node "$GITHUB_ACTION_PATH/src/toolkit.mjs" check "$SCAN_DIRECTORY"
