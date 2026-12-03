@@ -1,73 +1,124 @@
-# pqready
+<p align="center">
+  <img src="banner.svg" alt="pqready — post-quantum cryptography readiness" width="100%"/>
+</p>
 
-Local-first cryptographic discovery and post-quantum migration planning. Identify likely cryptographic assets, inventory dependencies, and plan human-reviewed changes without uploading source code or executing scanned projects.
+<p align="center">
+  <a href="https://github.com/kunalpanchal/pqready/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/kunalpanchal/pqready/ci.yml?branch=main&style=flat-square&label=CI&color=b6ef71&labelColor=101715"/></a>
+  <a href="https://www.npmjs.com/package/pqready"><img alt="npm" src="https://img.shields.io/npm/v/pqready?style=flat-square&color=b6ef71&labelColor=101715"/></a>
+  <a href="https://www.npmjs.com/package/pqready"><img alt="npm downloads" src="https://img.shields.io/npm/dm/pqready?style=flat-square&color=b6ef71&labelColor=101715"/></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-b6ef71?style=flat-square&labelColor=101715"/></a>
+  <a href="https://nodejs.org"><img alt="Node" src="https://img.shields.io/badge/node-%3E%3D22-b6ef71?style=flat-square&labelColor=101715"/></a>
+</p>
 
-**Not a security certification:** findings are indicators, not proof of cryptographic use, exploitability, or post-quantum readiness. A clean report is not a clean bill of health.
+<p align="center">
+  <strong>Find cryptographic assets in your codebase. Inventory dependencies. Plan your post-quantum migration — without uploading source code.</strong>
+</p>
+
+---
+
+> **Not a security certification.** Findings are indicators, not proof of exploitability or post-quantum readiness. A clean report is not a clean bill of health.
+
+## Why pqready?
+
+Cryptographic algorithms that protect data today will be broken by quantum computers. NIST standardized the first post-quantum algorithms in 2024. `pqready` helps you answer the question every security team now faces: *what do we need to migrate, and in what order?*
+
+- **Local-first** — your source code never leaves your machine
+- **No execution** — scanned projects are never run
+- **CycloneDX CBOM** — machine-readable cryptographic bill of materials
+- **CI-ready** — policy enforcement with actionable exit codes
 
 ## Quick start
 
-Node.js 22 or later is required. Run from a trusted checkout:
+Node.js 22 or later is required.
+
+```sh
+npx pqready scan .
+```
+
+Or from a local checkout:
 
 ```sh
 npm ci --ignore-scripts
-npm test
-node src/cli.mjs scan ./src
-node src/cli.mjs scan . --json > report.json
-node src/cli.mjs dependencies .
-node src/cli.mjs cbom . > cbom.json
-node src/cli.mjs plan . > migration.json
-node src/cli.mjs check .
+node src/cli.mjs scan .
 ```
-
-After an npm release is available, `npx pqready <command>` provides the same interface. For local installation use `npm pack`, then install the resulting archive.
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `scan [directory] [--json]` | Source and configuration indicators |
-| `dependencies [directory]` | Manifest and lockfile inventory |
-| `cbom [directory]` | CycloneDX cryptographic asset inventory |
-| `plan [directory]` | Prioritized review and migration tasks |
-| `check [directory] [--policy file]` | Enforce a local policy |
+| Command | What it does |
+|---|---|
+| `scan [dir] [--json]` | Surface crypto indicators in source and config |
+| `dependencies [dir]` | Inventory manifests and lockfiles |
+| `cbom [dir]` | Produce a CycloneDX 1.6 cryptographic asset inventory |
+| `plan [dir]` | Prioritized migration task list |
+| `check [dir] [--policy file]` | Enforce a local policy (use in CI) |
 | `tls host[:port]` | Inspect an authorized TLS endpoint |
 | `ssh host[:port]` | Inspect an authorized SSH endpoint |
-| `mcp --root directory` | Read-only local MCP stdio server |
+| `mcp --root dir` | Read-only MCP stdio server for AI tooling |
 
-Exit codes: 0 successful command; 1 policy violations; 2 invalid input, incomplete scan or operational failure. JSON output is intended for automation; diagnostics go to stderr.
+**Exit codes:** `0` success · `1` policy violations · `2` invalid input or operational failure
 
-Network probes connect to one explicitly requested host, not a range, and do not exploit or authenticate to services. Only probe systems you have permission to inspect. TLS results describe the current connection and runtime, not all server capabilities. SSH reports advertised algorithms, not proof of negotiated protection.
+Additional commands: `report . --format sarif`, `report . --format markdown`, `dashboard . > report.html`, `init .`, `completion bash`, `cbom-validate report.json`, `cbom-compare old.json new.json`, `advisories RSA`
 
-## MCP
+## CI integration
 
-Configure a local MCP client to launch:
-
-```json
-{"mcpServers":{"pqready":{"command":"node","args":["/absolute/path/to/pqready/src/mcp.mjs","--root","/absolute/path/to/project"]}}}
+```yaml
+- name: Post-quantum check
+  uses: kunalpanchal/pqready@main
+  with:
+    policy: .pqready-policy.json  # optional
 ```
 
-Choose the smallest trusted project root. The server exposes local read-only inventory and planning; it does not expose network probes or execute project code. Treat reports as potentially sensitive because they include source paths and dependency names.
+Or run directly:
 
-## CI
+```sh
+node src/cli.mjs check . --baseline previous.json
+```
 
-Run `node src/cli.mjs check .` to fail builds on policy violations. Review false positives before adopting gating across an organization. The composite action also supports a `policy` input. Pin the action to a reviewed commit SHA in production.
+Fail only on newly added findings with `--baseline`. Review false positives before gating an organization. Pin the action to a reviewed commit SHA in production.
 
-## Migration principles
+## MCP server
 
-Inventory and prioritize long-lived confidentiality and trust dependencies, establish crypto agility, validate interoperable standardized implementations, test rollback and performance, and migrate gradually. Do not automatically substitute signature and key-encapsulation algorithms for each other. See [NIST PQC](https://csrc.nist.gov/projects/post-quantum-cryptography).
+Connect any MCP-compatible AI client to your codebase:
 
-The public Next.js website is in `apps/web`. See [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Apache-2.0 licensed.
+```json
+{
+  "mcpServers": {
+    "pqready": {
+      "command": "node",
+      "args": ["/absolute/path/to/pqready/src/mcp.mjs", "--root", "/absolute/path/to/project"]
+    }
+  }
+}
+```
 
-## Development workspace
+The server is read-only. It does not expose network probes or execute project code. See [MCP client configuration](docs/mcp.md).
 
-`pnpm install --ignore-scripts` installs the workspace, including `apps/web`; `pnpm build` runs Turborepo builds. See [architecture](docs/ARCHITECTURE.md), [GitHub Actions](docs/GITHUB_ACTIONS.md), and [changelog](CHANGELOG.md).
+## Network probes
 
-Additional commands: `report . --format sarif`, `report . --format markdown`, `dashboard . > report.html`, `init .` (creates a policy without overwriting an existing file), `completion bash`. `check . --baseline previous.json` evaluates newly added findings only.
+`tls` and `ssh` connect to **one explicitly named host** — not a range. They do not exploit or authenticate to services. Only probe systems you have permission to inspect. TLS results describe the current connection; SSH reports advertised algorithms.
 
-Read [MCP client configuration](docs/mcp.md). Use `--exclude 'vendor/**'` to omit a relative glob and `.pqreadyignore` for project exclusions. The default policy reports migration candidates; `--threshold N` allows up to N policy violations. Review policy exceptions and baseline provenance carefully.
+## Migration guidance
 
-See [scanner and limits](docs/scanner.md), [inventory and schema validation](docs/inventory.md). `cbom-validate report.json` validates against the bundled official CycloneDX 1.6 schema; `cbom-compare old.json new.json` compares semantic components. `advisories RSA` searches the offline guidance catalog. `plan . --context context.json` accepts sensitivity and retention context.
+1. **Inventory** long-lived confidentiality and trust dependencies first
+2. **Establish crypto agility** before swapping algorithms
+3. **Validate** standardized interoperable implementations
+4. **Test** rollback and performance impact
+5. **Migrate gradually** — do not automatically substitute signature and KEM algorithms for each other
 
-**Cryptography will change. Your codebase should be ready.**
+Reference: [NIST Post-Quantum Cryptography](https://csrc.nist.gov/projects/post-quantum-cryptography)
 
-Production operations and public checker limits: [docs/OPERATIONS.md](docs/OPERATIONS.md). The site uses no database. The initial implementation retains an ESM core with TypeScript workspace entry points; full strict TypeScript migration of all engine files is future work.
+## Development
+
+```sh
+pnpm install --ignore-scripts   # installs workspace including apps/web
+pnpm build                       # Turborepo builds
+npm test                         # run all tests
+```
+
+Docs: [Architecture](docs/ARCHITECTURE.md) · [GitHub Actions](docs/GITHUB_ACTIONS.md) · [Scanner](docs/scanner.md) · [Inventory](docs/inventory.md) · [Operations](docs/OPERATIONS.md) · [Changelog](CHANGELOG.md)
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+---
+
+<p align="center">Apache-2.0 · <strong>Cryptography will change. Your codebase should be ready.</strong></p>
