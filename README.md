@@ -14,10 +14,6 @@
   <strong>Find cryptographic assets in your codebase. Inventory dependencies. Plan your post-quantum migration — without uploading source code.</strong>
 </p>
 
----
-
-> **Not a security certification.** Findings are indicators, not proof of exploitability or post-quantum readiness. A clean report is not a clean bill of health.
-
 ## Why pqready?
 
 Cryptographic algorithms that protect data today will be broken by quantum computers. NIST standardized the first post-quantum algorithms in 2024. `pqready` helps you answer the question every security team now faces: *what do we need to migrate, and in what order?*
