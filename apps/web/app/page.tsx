@@ -5,7 +5,7 @@ export default function Home() {
       <div className="container hero-grid">
         <div>
           <p className="eyebrow"><span className="dot"></span> Open source · Local-first cryptographic discovery</p>
-          <h1>Know your<br/>cryptography<span className="accent">.</span></h1>
+          <h1>Cryptography will change.<br/>Your codebase should be <span className="accent">ready.</span></h1>
           <p className="hero-copy">Map your cryptographic dependencies before the post-quantum transition. Find migration candidates, build an inventory, and turn evidence into an actionable plan.</p>
           <div className="actions">
             <a href="#quickstart" className="button primary">Get started <span aria-hidden="true">→</span></a>

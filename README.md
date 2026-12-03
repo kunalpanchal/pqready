@@ -67,3 +67,5 @@ Additional commands: `report . --format sarif`, `report . --format markdown`, `d
 Read [MCP client configuration](docs/mcp.md). Use `--exclude 'vendor/**'` to omit a relative glob and `.pqreadyignore` for project exclusions. The default policy reports migration candidates; `--threshold N` allows up to N policy violations. Review policy exceptions and baseline provenance carefully.
 
 See [scanner and limits](docs/scanner.md), [inventory and schema validation](docs/inventory.md). `cbom-validate report.json` validates against the bundled official CycloneDX 1.6 schema; `cbom-compare old.json new.json` compares semantic components. `advisories RSA` searches the offline guidance catalog. `plan . --context context.json` accepts sensitivity and retention context.
+
+**Cryptography will change. Your codebase should be ready.**
