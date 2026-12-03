@@ -55,6 +55,9 @@ test('TLS verifies trust, returns JSON-safe certificate metadata and sends no ap
   assert.equal(result.protocol, 'TLSv1.2');
   assert.equal(result.authorized, true);
   assert.equal(result.certificate.publicKeyType, 'rsa');
+  assert.ok(result.certificate.signatureAlgorithm === null || typeof result.certificate.signatureAlgorithm === 'string');
+  assert.equal(result.supportedGroups,null);
+  assert.equal(result.supportedVersions,null);
   assert.equal(result.certificate.publicKeyDetails.modulusLength, 2048);
   assert.doesNotThrow(() => JSON.stringify(result));
   await assert.rejects(probe(addr, port, { timeoutMs: 2000 }), /self.signed|certificate/i);

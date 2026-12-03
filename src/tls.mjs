@@ -61,6 +61,8 @@ export async function probe(host, port = 443, options = {}) {
           certificate = {
             subject: cert.subject, issuer: cert.issuer, validFrom: cert.valid_from, validTo: cert.valid_to,
             fingerprint256: cert.fingerprint256,
+            signatureAlgorithm: x509.signatureAlgorithm ?? null,
+            signatureAlgorithmOid: x509.signatureAlgorithmOid ?? null,
             publicKeyType: publicKey.asymmetricKeyType,
             publicKeyDetails: Object.fromEntries(Object.entries(publicKey.asymmetricKeyDetails ?? {}).map(([key, value]) => [key, typeof value === 'bigint' ? value.toString() : value])),
           };
@@ -68,6 +70,8 @@ export async function probe(host, port = 443, options = {}) {
         finish(null, {
           host, port, ...(options.address ? { address } : {}), protocol: socket.getProtocol(), cipher: socket.getCipher(), ephemeralKey,
           certificate, authorized: socket.authorized, pqcStatus,
+          supportedVersions: null, supportedGroups: null,
+          recommendations: [pqcStatus === 'classical-observed' ? 'Review availability of standards-based hybrid key exchange with compatible clients.' : 'Verify the observed group and client/server interoperability; one handshake is not comprehensive.', 'Review certificate signature algorithm independently from key exchange and consult certificate authority support.'],
           runtime: { node: process.versions.node, openssl: process.versions.openssl },
           note: 'One verified handshake only. Key exchange classification is not certificate-signature readiness or evidence of every supported server group. Missing or unrecognized group metadata is unknown.',
         });

@@ -69,3 +69,5 @@ Read [MCP client configuration](docs/mcp.md). Use `--exclude 'vendor/**'` to omi
 See [scanner and limits](docs/scanner.md), [inventory and schema validation](docs/inventory.md). `cbom-validate report.json` validates against the bundled official CycloneDX 1.6 schema; `cbom-compare old.json new.json` compares semantic components. `advisories RSA` searches the offline guidance catalog. `plan . --context context.json` accepts sensitivity and retention context.
 
 **Cryptography will change. Your codebase should be ready.**
+
+Production operations and public checker limits: [docs/OPERATIONS.md](docs/OPERATIONS.md). The site uses no database. The initial implementation retains an ESM core with TypeScript workspace entry points; full strict TypeScript migration of all engine files is future work.
