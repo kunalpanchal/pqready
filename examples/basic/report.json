@@ -1,0 +1,38 @@
+{
+  "filesScanned": 2,
+  "filesConsidered": 2,
+  "entriesConsidered": 2,
+  "findings": [
+    {
+      "file": "app.mjs",
+      "line": 3,
+      "column": 50,
+      "algorithm": "rsa",
+      "family": "RSA",
+      "status": "migration-candidate",
+      "confidence": "crypto-api-indicator",
+      "evidence": "crypto-api-indicator",
+      "verification": "heuristic",
+      "keySize": 2048,
+      "keySizeSource": "explicit-parameter"
+    },
+    {
+      "file": "cbom.json",
+      "line": 31,
+      "column": 15,
+      "algorithm": "rsa",
+      "family": "RSA",
+      "status": "migration-candidate",
+      "confidence": "literal-indicator",
+      "evidence": "literal-indicator",
+      "verification": "heuristic"
+    }
+  ],
+  "errors": [],
+  "skippedFiles": 0,
+  "excludedPaths": 0,
+  "builtinExcludedPaths": 0,
+  "bytesScanned": 1517,
+  "bytesRead": 1517,
+  "cacheHits": 0
+}

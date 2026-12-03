@@ -4,15 +4,51 @@ inputs:
   directory:
     description: Directory to scan
     default: '.'
+  policy:
+    description: Optional JSON policy path
+    default: ''
+  baseline:
+    description: Optional trusted baseline JSON report
+    default: ''
+  threshold:
+    description: Maximum allowed policy violations
+    default: '0'
+  report-directory:
+    description: Directory for generated JSON, SARIF and CBOM reports
+    default: 'pqready-reports'
+outputs:
+  sarif:
+    description: Generated SARIF path
+    value: ${{ steps.scan.outputs.sarif }}
+  cbom:
+    description: Generated CBOM path
+    value: ${{ steps.scan.outputs.cbom }}
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
       with:
         node-version: '22'
     - shell: bash
-      run: npm install --ignore-scripts --prefix "$GITHUB_ACTION_PATH"
+      run: npm ci --omit=dev --ignore-scripts --prefix "$GITHUB_ACTION_PATH"
     - shell: bash
+      id: scan
       env:
         SCAN_DIRECTORY: ${{ inputs.directory }}
-      run: node "$GITHUB_ACTION_PATH/src/toolkit.mjs" check "$SCAN_DIRECTORY"
+        POLICY_PATH: ${{ inputs.policy }}
+        BASELINE_PATH: ${{ inputs.baseline }}
+        THRESHOLD: ${{ inputs.threshold }}
+        REPORT_DIR: ${{ inputs.report-directory }}
+      run: |
+        set -euo pipefail
+        [[ "$REPORT_DIR" != *$'\n'* && "$REPORT_DIR" != *$'\r'* ]]
+        mkdir -p -- "$REPORT_DIR"
+        cli=(node "$GITHUB_ACTION_PATH/src/cli.mjs")
+        "${cli[@]}" report "$SCAN_DIRECTORY" --format json > "$REPORT_DIR/report.json"
+        "${cli[@]}" report "$SCAN_DIRECTORY" --format sarif > "$REPORT_DIR/report.sarif"
+        "${cli[@]}" cbom "$SCAN_DIRECTORY" > "$REPORT_DIR/cbom.json"
+        printf 'sarif=%s\ncbom=%s\n' "$REPORT_DIR/report.sarif" "$REPORT_DIR/cbom.json" >> "$GITHUB_OUTPUT"
+        args=(check "$SCAN_DIRECTORY" --threshold "$THRESHOLD")
+        if [[ -n "$POLICY_PATH" ]]; then args+=(--policy "$POLICY_PATH"); fi
+        if [[ -n "$BASELINE_PATH" ]]; then args+=(--baseline "$BASELINE_PATH"); fi
+        "${cli[@]}" "${args[@]}"

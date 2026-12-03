@@ -1,17 +1,68 @@
 {
   "name": "pqready",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "scan": "node src/cli.mjs",
-    "test": "node --test"
+    "scan": "node src/cli.mjs scan",
+    "test": "node --test",
+    "check": "node src/cli.mjs check",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "build": "turbo run build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "format:check": "prettier --check packages",
+    "test:vitest": "vitest run --config vitest.config.mts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "ajv-formats-draft2019": "^1.6.1"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "description": "Local-first cryptographic discovery and post-quantum migration planning",
+  "bin": {
+    "pqready": "src/cli.mjs",
+    "pqready-mcp": "src/mcp.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "docs/mcp.md",
+    "docs/scanner.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kunalpanchal/pqready.git"
+  },
+  "homepage": "https://github.com/kunalpanchal/pqready",
+  "bugs": {
+    "url": "https://github.com/kunalpanchal/pqready/issues"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.0",
+    "vitest": "^4.0.0",
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.0.0"
+  },
+  "exports": {
+    "./scanner": "./src/scanner.mjs",
+    "./dependencies": "./src/dependencies.mjs",
+    "./cbom": "./src/cbom.mjs",
+    "./migration": "./src/migration.mjs",
+    "./policy": "./src/policy.mjs",
+    "./tls": "./src/tls.mjs",
+    "./ssh": "./src/ssh.mjs",
+    "./advisories": "./src/advisories.mjs",
+    "./report": "./src/report.mjs"
+  }
 }

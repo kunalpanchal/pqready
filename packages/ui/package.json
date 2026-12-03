@@ -1,0 +1,13 @@
+{
+  "name": "@pqready/ui",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.jsx",
+    "./report": "./report.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  }
+}
