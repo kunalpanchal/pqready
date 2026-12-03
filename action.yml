@@ -1,5 +1,9 @@
-name: pqready
-description: Identify cryptographic migration candidates
+name: pqready - Post-Quantum Crypto Scanner
+description: Discover cryptographic migration candidates and export SARIF and CycloneDX inventories.
+author: kunalpanchal
+branding:
+  icon: shield
+  color: green
 inputs:
   directory:
     description: Directory to scan
