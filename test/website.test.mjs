@@ -41,3 +41,8 @@ test('site declares local-only connection policy and defensive headers', async (
   assert.match(csp, /connect-src 'self'/);
   assert.match(csp, /frame-ancestors 'none'/);
 });
+
+test('browser-local viewer supports CycloneDX components without inventing evidence',()=>{
+ const report=parseReport(JSON.stringify({bomFormat:'CycloneDX',components:[{name:'RSA',type:'cryptographic-asset',cryptoProperties:{assetType:'algorithm'},properties:[{name:'pqready:status',value:'migration-candidate'}]},{name:'library-name',type:'library'}]}));
+ assert.equal(report.findings.length,2);assert.equal(report.filesScanned,null);assert.equal(report.findings.find(f=>f.algorithm==='RSA').status,'migration-candidate');assert.equal(report.findings.find(f=>f.algorithm==='library-name').status,'unknown');
+});

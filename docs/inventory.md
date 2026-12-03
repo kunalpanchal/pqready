@@ -62,3 +62,5 @@ Unknown policy fields and invalid values are errors. Do not interpret a passing 
 The five-year threshold is an internal planning convention, not a quantum forecast or mandated deadline. Context applies to the whole scanned system; confirm each asset role. Plans do not change files, generate keys, rewrite protocol code or prescribe incompatible primitive substitutions.
 
 An offline curated advisory database supplies algorithm families, migration guidance and links to primary standards; use `getAdvisories()`, `lookupAlgorithm(name)` or `queryAdvisories(query)`. This is not a live CVE feed, a compliance database or a security guarantee. Always check current primary guidance, supported protocol profiles and implementation assurance.
+
+The browser report viewer accepts CycloneDX component lists as well as scan JSON. It only visualizes metadata, not schema conformance; use `pqready cbom-validate` for official offline schema validation. Advisory source publication dates are included where verified, and missing dates remain null; catalog updates are curated, not an automatically asserted vulnerability feed.

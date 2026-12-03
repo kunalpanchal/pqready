@@ -5,6 +5,8 @@ const label = {
   "migration-candidate": "Migration candidate",
   "pqc-indicator": "PQC indicator",
   "review-context": "Review context",
+  "weak-crypto": "Weak cryptography",
+  unknown: "Unknown",
 };
 
 export function statusLabel(status) {
@@ -33,8 +35,40 @@ export function parseReport(source) {
   } catch {
     throw new Error("Could not parse JSON. Select a scan report.");
   }
+  if (data?.bomFormat === "CycloneDX" && Array.isArray(data.components)) {
+    const components = [],
+      pending = [...data.components];
+    while (pending.length) {
+      const c = pending.pop();
+      if (components.length >= MAX_FINDINGS)
+        throw new Error("Inventory exceeds the component limit.");
+      if (
+        !c ||
+        typeof c !== "object" ||
+        typeof c.name !== "string" ||
+        !c.name.trim()
+      )
+        throw new Error("Invalid CBOM component.");
+      components.push(c);
+      if (Array.isArray(c.components))
+        for (const child of c.components) pending.push(child);
+    }
+    const property = (c, name) =>
+      Array.isArray(c.properties)
+        ? c.properties.find((p) => p?.name === name)?.value
+        : undefined;
+    data = {
+      findings: components.map((c) => ({
+        algorithm: c.name,
+        family: c.cryptoProperties?.assetType ?? c.type,
+        file: property(c, "pqready:source") ?? "Inventory component",
+        status: property(c, "pqready:status") ?? "unknown",
+        confidence: property(c, "pqready:confidence") ?? "Inventory only",
+      })),
+    };
+  }
   if (!data || typeof data !== "object" || !Array.isArray(data.findings)) {
-    throw new Error("Expected a pqready scan report with a findings array.");
+    throw new Error("Expected a pqready scan report or CycloneDX inventory.");
   }
   if (data.findings.length > MAX_FINDINGS)
     throw new Error("Report exceeds the 100,000 finding limit.");

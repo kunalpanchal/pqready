@@ -107,7 +107,10 @@ const entries = [
     pattern:/^(?:x25519mlkem768|secp256r1mlkem768|secp384r1mlkem1024|mlkem768x25519-sha256|sntrup761x25519-sha512(?:@openssh\.com)?)$/i,
   },
 ];
-const plain = entry => structuredClone(Object.fromEntries(Object.entries(entry).filter(([key])=>key!=='pattern')));
+const publication = new Map([
+  [references.transition.url,'2026-10-27'],[references.kem.url,'2024-08-13'],[references.dsa.url,'2024-08-13'],[references.slhdsa.url,'2024-08-13'],[references.legacy.url,'2019-03'],[references.aes.url,'2023-05'],[references.sha.url,'2015-08'],[references.tlsHybrid.url,'2026-08'],[references.sshHybrid.url,'2026-08']
+]);
+const plain = entry => ({...structuredClone(Object.fromEntries(Object.entries(entry).filter(([key])=>key!=='pattern'))), confidence:'standards-backed-guidance', references:entry.references.map(r=>({...r, publicationDate:publication.get(r.url)??null}))});
 function queryString(query) {
   if (typeof query !== 'string' || query.length > 256) throw new TypeError('Advisory query must be a string up to 256 characters');
   return query.trim().toLowerCase();
